@@ -33,3 +33,6 @@ Oh and what if you lose all your hearts and die? Well, then you lose your save a
 
 There is a console in the game, you can find the commands for it in the game files.
 Oh and if your game is buggy a little bit (cards arent on place or i cant play out a card) type in the console "game fix" and it will be fixed.
+
+
+i used ai for bug fixes and animating the cards!
