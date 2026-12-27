@@ -36,3 +36,5 @@ Oh and if your game is buggy a little bit (cards arent on place or i cant play o
 
 
 i used ai for bug fixes and animating the cards!
+
+If you like to know any more information about stuff, like how to import it into unity, or what are the commands, there is a folder in the game files and in it there are more text files with information!
