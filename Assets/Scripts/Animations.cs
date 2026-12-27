@@ -7,6 +7,7 @@ public class Animations : MonoBehaviour
     public GameObject Player;
     public GameObject Shieldd;
     public static bool damage;
+    bool enemyTurnStarted;
 
     void Update()
     {
@@ -22,21 +23,24 @@ public class Animations : MonoBehaviour
                 NonAttacks.Oiled = false;
                 NonAttacks.DamageBoosted = false;
                 NonAttacks.LessDamaged = false;
-                if (DoubleClick.CardPlays == 0)
-                {
-                    StartCoroutine(Wait());
-                }
             }
         }
 
-        if (Damaging.Asd && DoubleClick.CardPlays == 0)
+        if (!DoubleClick.Countdown)
         {
+            enemyTurnStarted = false;
+        }
+        else if (DoubleClick.CardPlays == 0 && !enemyTurnStarted)
+        {
+            enemyTurnStarted = true;
             StartCoroutine(Wait());
         }
-        if (Damaging.Enemy && DoubleClick.CardPlays == 0)
-        {
-            StartCoroutine(Wait());
-        }
+    }
+
+    void OnDisable()
+    {
+        enemyTurnStarted = false;
+        damage = false;
     }
 
     IEnumerator Wait()
@@ -44,7 +48,7 @@ public class Animations : MonoBehaviour
         yield return new WaitForSeconds(3f);
         if (gameObject.GetComponent<Animator>() != null)
         {
-            if (Damaging.Asd && DoubleClick.CardPlays == 0)
+            if (DoubleClick.CardPlays == 0 && Damaging.EnemyHp > 0)
             {
                 gameObject.GetComponent<Animator>().SetTrigger("Shoot");
                 Damaging.Asd = false;
@@ -61,16 +65,21 @@ public class Animations : MonoBehaviour
 
     public void PlayerAnim()
     {
-        if (Player != null && NonAttacks.Shield != true && DoubleClick.CardPlays == 0)
+        if (NonAttacks.Shield)
+        {
+            gameObject.GetComponent<Audio>().ShieldHitt();
+        }
+        else if (Player != null && DoubleClick.CardPlays == 0)
         {
             Player.GetComponent<Animator>().SetTrigger("Damage");
             Damaging.Hit = true;
+            Debug.Log($"[DMG] {name} megütötte a játékost, t={UnityEngine.Time.time:F2}", this);
+        }
+
+        if (DoubleClick.CardPlays == 0)
+        {
             DoubleClick.Countdown = false;
             DoubleClick.CardPlays = DoubleClick.Amount;
-        }
-        else if (NonAttacks.Shield == true)
-        {
-            gameObject.GetComponent<Audio>().ShieldHitt();
         }
     }
 

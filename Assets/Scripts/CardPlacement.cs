@@ -23,9 +23,9 @@ public class CardPlacement : MonoBehaviour, ISaveable
     public Slider EnemyHP;
     public GameObject GamePlay;
     public GameObject CardObject;
+    public static int DiscardAmount = 3;
     public static int Discards = DiscardAmount;
     public TMP_Text DiscardsText;
-    public static int DiscardAmount = 3;
 
     public TMP_Text selected;
     public TMP_Text canplay;
@@ -60,6 +60,19 @@ public class CardPlacement : MonoBehaviour, ISaveable
         Player.SetActive(true);
         start = 1;
         DoubleClick.CoolDown = false;
+        DoubleClick.canPlay = true;
+        DoubleClick.Countdown = false;
+        Damaging.Asd = false;
+        Damaging.Enemy = false;
+        Damaging.Hit = false;
+        Anim.CanHit = false;
+        Animations.damage = false;
+        NonAttacks.Shield = false;
+        NonAttacks.Watered = false;
+        NonAttacks.Oiled = false;
+        NonAttacks.DamageBoosted = false;
+        NonAttacks.LessDamaged = false;
+        SaveManager.RunActive = true;
         Difficulty.Started = true;
         Discards = DiscardAmount;
         CurrentCards.SetActive(true);
@@ -239,7 +252,9 @@ public class CardPlacement : MonoBehaviour, ISaveable
         bool p2Empty = CardPlace2 != null && !CardPlace2.GetComponent<Place>().isTaken;
         bool p3Empty = CardPlace3 != null && !CardPlace3.GetComponent<Place>().isTaken;
 
-        if (currentCardIndex >= Cards.Count && p1Empty && p2Empty && p3Empty)
+        bool hasPlayableCard = Cards.Exists(c => c != null && (c.GetComponent<Card>() == null || !c.GetComponent<Card>().locked));
+
+        if (hasPlayableCard && currentCardIndex >= Cards.Count && p1Empty && p2Empty && p3Empty)
         {
             ResetAndRecallCards();
         }
@@ -265,7 +280,7 @@ public class CardPlacement : MonoBehaviour, ISaveable
 
         foreach (DoubleClick card in allCards)
         {
-            if (card.selected && Discards > 0)
+            if (card.selected && card.gameObject.activeSelf && Discards > 0)
             {
                 card.selected = false;
 
@@ -321,6 +336,7 @@ public class CardPlacement : MonoBehaviour, ISaveable
                     card.transform.SetParent(CardObject.transform, false);
                 }
                 card.transform.localScale = Vector3.one;
+                card.GetComponent<DoubleClick>().selected = false;
                 card.SetActive(false);
             }
         }
@@ -355,7 +371,7 @@ public class CardPlacement : MonoBehaviour, ISaveable
         List<GameObject> reorderedList = new List<GameObject>();
         foreach (string cardName in data.CardOrder)
         {
-            GameObject foundCard = Cards.Find(c => c.name == cardName);
+            GameObject foundCard = Cards.Find(c => c.name == cardName && !reorderedList.Contains(c));
 
             if (foundCard != null)
             {
@@ -363,6 +379,7 @@ public class CardPlacement : MonoBehaviour, ISaveable
             }
         }
 
+        reorderedList.AddRange(Cards.FindAll(c => !reorderedList.Contains(c)));
         Cards = reorderedList;
     }
 }

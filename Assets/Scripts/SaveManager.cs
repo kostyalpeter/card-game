@@ -6,6 +6,13 @@ using UnityEngine;
 public class SaveManager : MonoBehaviour
 {
     private string saveFilePath;
+    public static bool RunActive;
+
+    [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
+    private static void ResetRunState()
+    {
+        RunActive = false;
+    }
 
     private void Awake()
     {
@@ -14,7 +21,10 @@ public class SaveManager : MonoBehaviour
 
     private void OnApplicationQuit()
     {
-        SaveGame();
+        if (RunActive)
+        {
+            SaveGame();
+        }
     }
 
     public void SaveGame()
@@ -56,16 +66,17 @@ public class SaveManager : MonoBehaviour
         {
             saveable.LoadData(data);
         }
+
+        RunActive = true;
     }
 
     public void DeleteSave()
     {
+        RunActive = false;
+
         if (File.Exists(saveFilePath))
         {
             File.Delete(saveFilePath);
-        }
-        else
-        {
         }
     }
 }

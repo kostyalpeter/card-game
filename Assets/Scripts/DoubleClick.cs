@@ -95,19 +95,19 @@ public class DoubleClick : MonoBehaviour
     {
         if (selected && Countdown == false && CardPlays > 0 && canPlay && !CoolDown)
         {
-            StartCoroutine(Wait());
+            cards.StartCoroutine(Wait());
             Audio.Volume = 100f;
             cardAudio.CardPlay();
             CoolDown = true;
             canPlay = false;
             CardPlays--;
+            TiggerCardAnimation();
+            Debug.Log("Click");
+            useCard.DamageAmountSet();
             if (CardPlays == 0)
             {
                 Countdown = true;
             }
-            TiggerCardAnimation();
-            Debug.Log("Click");
-            useCard.DamageAmountSet();
             gameObject.GetComponent<UseCard>().Use();
             gameObject.GetComponent<CardUpgrade>().CardUpgradeCheck();
             if (cardType == Cards.Shoot)
@@ -140,8 +140,13 @@ public class DoubleClick : MonoBehaviour
             RectTransform origin = gameObject.GetComponent<RectTransform>();
             origin.anchoredPosition = gameObject.GetComponent<RectTransform>().anchoredPosition;
             gameObject.GetComponent<RectTransform>().anchoredPosition = place.anchoredPosition;
+            selected = false;
+            if (invCardAnim != null)
+            {
+                invCardAnim.SetSelected(false);
+            }
+            cards.StartCoroutine(CoolDownWait());
             Refresh();
-            CoolDownWait();
         }
     }
     public void Refresh()

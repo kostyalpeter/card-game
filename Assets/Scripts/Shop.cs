@@ -21,10 +21,7 @@ public class Shop : MonoBehaviour, ISaveable
     public GameObject ShopPos2;
     public GameObject ShopPos3;
     public GameObject ShopPos4;
-    Vector3 startpos1;
-    Vector3 startpos2;
-    Vector3 startpos3;
-    Vector3 startpos4;
+    Dictionary<GameObject, Vector3> originalPositions = new Dictionary<GameObject, Vector3>();
     Transform pos;
     void Start()
     {
@@ -46,10 +43,11 @@ public class Shop : MonoBehaviour, ISaveable
         game1.SetActive(true);
         game2.SetActive(true);
         game3.SetActive(true);
-        UseCards[0].transform.position = startpos1;
-        UseCards[1].transform.position = startpos2;
-        Cards[2].transform.position = startpos3;
-        Cards[3].transform.position = startpos4;
+        foreach (KeyValuePair<GameObject, Vector3> entry in originalPositions)
+        {
+            entry.Key.transform.position = entry.Value;
+        }
+        originalPositions.Clear();
         DoubleClick.Countdown = false;
     }
     public void StartShop()
@@ -63,8 +61,6 @@ public class Shop : MonoBehaviour, ISaveable
                 UseCards[i] = UseCards[randomindex];
                 UseCards[randomindex] = ideiglenes;
             }
-            startpos1 = UseCards[0].transform.position;
-            startpos2 = UseCards[1].transform.position;
         }
         if (Cards.Count > 0)
         {
@@ -75,8 +71,6 @@ public class Shop : MonoBehaviour, ISaveable
                 Cards[i] = Cards[randomindex2];
                 Cards[randomindex2] = ideiglenes2;
             }
-            startpos3 = Cards[2].transform.position;
-            startpos4 = Cards[3].transform.position;
         }
         StartCoroutine(Wait());
     }
@@ -84,10 +78,14 @@ public class Shop : MonoBehaviour, ISaveable
     public IEnumerator Wait()
     {
         yield return new WaitForSeconds(1f);
-        UseCards[0].gameObject.SetActive(true);
-        UseCards[1].gameObject.SetActive(true);
-        UseCards[0].transform.position = ShopPos1.transform.position;
-        UseCards[1].transform.position = ShopPos2.transform.position;
+        if (UseCards.Count > 0)
+        {
+            MoveToShop(UseCards[0], ShopPos1);
+        }
+        if (UseCards.Count > 1)
+        {
+            MoveToShop(UseCards[1], ShopPos2);
+        }
 
         List<GameObject> availableCards = new List<GameObject>();
         foreach (GameObject cardGo in Cards)
@@ -109,13 +107,11 @@ public class Shop : MonoBehaviour, ISaveable
 
         if(availableCards.Count > 0)
         {
-            availableCards[0].SetActive(true);
-            availableCards[0].transform.position = ShopPos3.transform.position;
+            MoveToShop(availableCards[0], ShopPos3);
         }
         if(availableCards.Count > 1)
         {
-            availableCards[1].SetActive(true);
-            availableCards[1].transform.position = ShopPos4.transform.position;
+            MoveToShop(availableCards[1], ShopPos4);
         }
 
 
@@ -137,7 +133,7 @@ public class Shop : MonoBehaviour, ISaveable
 
         if (num == 1)
         {
-            GameObject targetCard = Cards[2];
+            GameObject targetCard = availableCards.Count > 0 ? availableCards[0] : null;
 
             if (targetCard != null)
             {
@@ -164,24 +160,31 @@ public class Shop : MonoBehaviour, ISaveable
                         {
                             Img2.color = tempColor1;
                             if (cardScript != null) cardScript.cardType = ShopCard.CardType.Purple;
-                            cardScript.cardType = ShopCard.CardType.Purple;
                         }
                         if (num2 == 2)
                         {
                             Img2.color = tempColor2;
                             if (cardScript != null) cardScript.cardType = ShopCard.CardType.Green;
-                            cardScript.cardType = ShopCard.CardType.Green;
                         }
                         if (num2 == 3)
                         {
                             Img2.color = tempColor3;
                             if (cardScript != null) cardScript.cardType = ShopCard.CardType.Red;
-                            cardScript.cardType = ShopCard.CardType.Red;
                         }
                     }
                 }
             }
         }
+    }
+
+    void MoveToShop(GameObject card, GameObject target)
+    {
+        if (!originalPositions.ContainsKey(card))
+        {
+            originalPositions.Add(card, card.transform.position);
+        }
+        card.SetActive(true);
+        card.transform.position = target.transform.position;
     }
 
     public void SaveData(Save data)

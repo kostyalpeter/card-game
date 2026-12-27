@@ -16,4 +16,5 @@ public class Save
     public bool LessDamaged;
     public bool Shield;
     public bool Ulty;
+    public int Lives;
 }

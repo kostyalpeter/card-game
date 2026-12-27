@@ -66,7 +66,7 @@ public class UseCard : MonoBehaviour
             Debug.Log("slime");
             slime.transform.position = gameui.EnemyCardPlace.transform.position;
             slimeEnemy.gameObject.SetActive(true);
-            EnemyLevel = PlayerStats.level;
+            EnemyLevel = Mathf.Clamp(PlayerStats.level, 1, 9);
         }
         else if (Enemy == 2)
         {
@@ -350,13 +350,13 @@ public class UseCard : MonoBehaviour
             }
             if (NonAttacks.Watered == true)
             {
-                Damaging.DamageAmount = 10 * (int)1.5f;
+                Damaging.DamageAmount = 10 * 1.5f;
                 DoubleClick.CardPlays += 1;
                 Debug.Log(DoubleClick.CardPlays);
             }
             if (NonAttacks.Oiled == true)
             {
-                Damaging.DamageAmount = 10 / 3;
+                Damaging.DamageAmount = 10 / 3f;
             }
         }
         else if (cards == Cards.swordhit)
@@ -375,7 +375,7 @@ public class UseCard : MonoBehaviour
             }
             if (NonAttacks.Watered == true)
             {
-                Damaging.DamageAmount = 35 / 3;
+                Damaging.DamageAmount = 35 / 3f;
             }
             if (NonAttacks.Oiled == true)
             {
@@ -398,7 +398,7 @@ public class UseCard : MonoBehaviour
             }
             if (NonAttacks.Watered == true)
             {
-                Damaging.DamageAmount = 15 / 3;
+                Damaging.DamageAmount = 15 / 3f;
             }
             if (NonAttacks.Oiled == true)
             {
@@ -417,7 +417,7 @@ public class UseCard : MonoBehaviour
             }
             if (NonAttacks.Watered == true)
             {
-                Damaging.DamageAmount = 50 / 3;
+                Damaging.DamageAmount = 50 / 3f;
             }
             if (NonAttacks.Oiled == true)
             {
@@ -443,7 +443,7 @@ public class UseCard : MonoBehaviour
             }
             if (NonAttacks.Watered == true)
             {
-                Damaging.DamageAmount = 5 / 3;
+                Damaging.DamageAmount = 5 / 3f;
             }
             if (NonAttacks.Oiled == true)
             {
@@ -467,6 +467,7 @@ public class UseCard : MonoBehaviour
         }
         else if (cards == Cards.damageboost)
         {
+            Damaging.DamageAmount = 0;
             Debug.Log("Damage boost");
         }
         else if (cards == Cards.moregold)
@@ -499,14 +500,8 @@ public class UseCard : MonoBehaviour
             Damaging.DamageAmount = 0;
             Debug.Log("Oil");
         }
-        Debug.Log(Damaging.DamageAmount);
-        if (NonAttacks.DamageBoosted)
-        {
-            Damaging.DamageAmount *= 1.5f + (Damaging.DamageAmount *gameObject.GetComponent<CardStats>().CardLevel * 0.1f);
-        }
-        else
-        {
-            Damaging.DamageAmount *= 1 + (Damaging.DamageAmount * gameObject.GetComponent<CardStats>().CardLevel * 0.1f);
-        }
+        float baseMultiplier = NonAttacks.DamageBoosted ? 1.5f : 1f;
+        Damaging.DamageAmount *= baseMultiplier + gameObject.GetComponent<CardStats>().CardLevel * 0.1f;
+        Debug.Log($"[DMG] {cards} sebzése: {Damaging.DamageAmount}", this);
     }
 }

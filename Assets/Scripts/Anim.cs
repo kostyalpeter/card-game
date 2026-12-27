@@ -18,7 +18,7 @@ public class Anim : MonoBehaviour
     public void FireRain()
     {
         DoubleClick.CoolDown = false;
-        animations2.ice.SetActive(false);
+        animations2.fireRain.SetActive(false);
     }
     public void Burst()
     {
