@@ -26,7 +26,7 @@ Oh and if your game is buggy a little bit (cards arent on place or i cant play o
 
 ## Ai use
 
-- Bug fies
+- Bug fixes
 - Card animation
 
 ## How to open the game
@@ -47,7 +47,7 @@ Extract it!
   - Go to System settings > Privacy & Security
   - Scroll down and click "Open Anyway"
 - If it says that the file is damaged :
-  - Open terminal and run this command : xattr -cr /eleresi/ut/JatekNev.app
+  - Open terminal and run this command : xattr -cr /path/to/Card It! - Mac.app
 
  ### Linux
 
@@ -58,6 +58,8 @@ Extract it!
 - Start by double clicking it or from terminal : ./Linux.x86_64
 
 ## How to open it in Unity
+
+Unity version 6.2
 
 1. download the game from GitHub and unzip it
 2. open unity hub
