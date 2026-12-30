@@ -31,6 +31,8 @@ public class Damaging : MonoBehaviour, ISaveable
     public static bool Asd;
     public static bool Enemy;
     public static bool Ulty;
+    public TMPro.TMP_Text DamageText;
+    float messageUntil;
     void Start()
     {
         PlayerHp = MaxPlayerHp;
@@ -47,6 +49,21 @@ public class Damaging : MonoBehaviour, ISaveable
         {
             PlayerDamage();
             Hit = false;
+        }
+
+        if (DamageText != null && UnityEngine.Time.unscaledTime >= messageUntil)
+        {
+            DamageText.text = "";
+        }
+    }
+
+    public void Report(string message)
+    {
+        Debug.Log($"[DMG] {message}", this);
+        if (DamageText != null)
+        {
+            DamageText.text = message;
+            messageUntil = UnityEngine.Time.unscaledTime + 3f;
         }
     }
     public void Damage()
@@ -66,10 +83,12 @@ public class Damaging : MonoBehaviour, ISaveable
         if (NonAttacks.DamageBoosted == false)
         {
             EnemyHp -= 10;
+            Report("Vörös galaxis: 10 sebzés az ellenfélnek");
         }
         if (NonAttacks.DamageBoosted == true)
         {
             EnemyHp -= 10 * 3;
+            Report("Vörös galaxis: 30 sebzés az ellenfélnek");
         }
         Hurt = true;
         canDamage = true;
@@ -88,7 +107,7 @@ public class Damaging : MonoBehaviour, ISaveable
     }
     public void PlayerDamage()
     {
-        if (canDamage && EnemyHp > 0)
+        if (EnemyHp > 0)
         {
             EnemyDamageAmount = Random.Range(15, 26);
 
@@ -129,7 +148,9 @@ public class Damaging : MonoBehaviour, ISaveable
                 EnemyDamageAmount = EnemyDamageAmount *= 1.4f;
             }
 
-            Debug.Log(EnemyDamageAmount);
+
+            bool wasUlty = Ulty;
+            bool wasReduced = NonAttacks.LessDamaged;
 
             if (Ulty == false)
             {
@@ -140,21 +161,18 @@ public class Damaging : MonoBehaviour, ISaveable
                 EnemyDamageAmount = EnemyDamageAmount *= 2;
             }
 
-            if (NonAttacks.LessDamaged == false)
+            if (NonAttacks.LessDamaged)
             {
-                EnemyDamageAmount = EnemyDamageAmount *= 1;
-            }
-            else if (NonAttacks.LessDamaged == false)
-            {
-                EnemyDamageAmount = EnemyDamageAmount *= (int)0.5f;
+                EnemyDamageAmount *= 0.5f;
             }
 
             if (NonAttacks.Shield != true)
             {
                 PlayerHp -= EnemyDamageAmount;
                 canDamage = false;
-                Debug.Log("Enemy Attack");
-                Debug.Log(EnemyDamageAmount);
+                string enemyName = ((UseCard.Enemies)(UseCard.Enemy - 1)).ToString();
+                string details = (wasUlty ? " (ulti: dupla)" : "") + (wasReduced ? " (felezve)" : "");
+                Report($"{enemyName} sebzett: {EnemyDamageAmount:0}{details}, HP: {PlayerHp:0}");
             }
 
 
@@ -168,6 +186,11 @@ public class Damaging : MonoBehaviour, ISaveable
                 Ulty = false;
             }
             NonAttacks.LessDamaged = false;
+
+            if (Ulty)
+            {
+                Debug.Log("[DMG] A következő ellenfél-támadás dupla sebzésű", this);
+            }
         }
     }
 

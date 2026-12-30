@@ -18,6 +18,10 @@ public class NonAttacks : MonoBehaviour, ISaveable
         {
             Damaging.EnemyHp /= 2;
             Damaging.PlayerHp /= 2;
+            if (damaging != null)
+            {
+                damaging.Report($"Hp kártya: mindkét HP felezve, HP: {Damaging.PlayerHp:0}");
+            }
             Hp1.SetActive(true);
             Hp2.SetActive(true);
             Hp1.GetComponent<Animator>().SetTrigger("Trigger");

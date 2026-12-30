@@ -65,6 +65,8 @@ public class CardPlacement : MonoBehaviour, ISaveable
         Damaging.Asd = false;
         Damaging.Enemy = false;
         Damaging.Hit = false;
+        Damaging.Ulty = false;
+        Damaging.PlayerHp = Damaging.MaxPlayerHp;
         Anim.CanHit = false;
         Animations.damage = false;
         NonAttacks.Shield = false;
@@ -361,6 +363,23 @@ public class CardPlacement : MonoBehaviour, ISaveable
         {
             data.CardOrder.Add(Cards[i].name);
         }
+
+        data.CardStates.Clear();
+
+        foreach (GameObject card in Cards)
+        {
+            Card cardComp = card.GetComponent<Card>();
+            CardStats stats = card.GetComponent<CardStats>();
+            CardUpgrade upgrade = card.GetComponent<CardUpgrade>();
+
+            data.CardStates.Add(new CardState
+            {
+                name = card.name,
+                locked = cardComp != null && cardComp.locked,
+                level = stats != null ? stats.CardLevel : 1,
+                upgrade = upgrade != null ? (int)upgrade.cardUpgrades : (int)CardUpgrade.CardUpgrades.none
+            });
+        }
     }
 
     public void LoadData(Save data)
@@ -381,5 +400,23 @@ public class CardPlacement : MonoBehaviour, ISaveable
 
         reorderedList.AddRange(Cards.FindAll(c => !reorderedList.Contains(c)));
         Cards = reorderedList;
+
+        for (int i = 0; data.CardStates != null && i < data.CardStates.Count && i < Cards.Count; i++)
+        {
+            CardState state = data.CardStates[i];
+            if (Cards[i].name != state.name)
+                continue;
+
+            Card cardComp = Cards[i].GetComponent<Card>();
+            CardStats stats = Cards[i].GetComponent<CardStats>();
+            CardUpgrade upgrade = Cards[i].GetComponent<CardUpgrade>();
+
+            if (cardComp != null)
+                cardComp.locked = state.locked;
+            if (stats != null)
+                stats.CardLevel = state.level;
+            if (upgrade != null)
+                upgrade.cardUpgrades = (CardUpgrade.CardUpgrades)state.upgrade;
+        }
     }
 }

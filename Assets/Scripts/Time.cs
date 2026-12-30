@@ -113,6 +113,7 @@ public class Time : MonoBehaviour, ISaveable
                     Debug.Log("Enemy won!");
                     StartCoroutine(StartShop());
                     canTime = false;
+                    shop.StartShop();
                     Shop.Gold++;
                     if(GameUIStart.Set > 1)
                     {

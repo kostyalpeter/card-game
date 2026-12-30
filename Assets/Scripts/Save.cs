@@ -17,4 +17,14 @@ public class Save
     public bool Shield;
     public bool Ulty;
     public int Lives;
+    public List<CardState> CardStates = new List<CardState>();
+}
+
+[System.Serializable]
+public class CardState
+{
+    public string name;
+    public bool locked;
+    public int level;
+    public int upgrade;
 }

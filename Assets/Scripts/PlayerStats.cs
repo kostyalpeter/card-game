@@ -1,6 +1,6 @@
 using UnityEngine;
 
-public class PlayerStats : MonoBehaviour
+public class PlayerStats : MonoBehaviour, ISaveable
 {
     public static int level = 1;
     public RectTransform lvl1;
@@ -24,5 +24,15 @@ public class PlayerStats : MonoBehaviour
         {
             level++;
         }
+    }
+
+    public void SaveData(Save data)
+    {
+        data.PlayerLevel = level;
+    }
+
+    public void LoadData(Save data)
+    {
+        level = Mathf.Clamp(data.PlayerLevel, 1, 9);
     }
 }

@@ -35,6 +35,7 @@ public class CurrentCards : MonoBehaviour
                 var cardScript = CardMenu.Card.GetComponent<Card>();
                 if (cardScript != null && !cardScript.locked)
                 {
+                    child.gameObject.SetActive(true);
                     deckCards.Add(child.gameObject);
                     if(placesIndex < places.Length)
                     {

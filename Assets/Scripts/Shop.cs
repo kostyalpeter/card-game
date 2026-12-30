@@ -11,6 +11,9 @@ public class Shop : MonoBehaviour, ISaveable
 {
     public static int Gold;
     public TMP_Text GoldText;
+    public TMP_Text MessageText;
+    string message = "";
+    float messageUntil;
     Time time;
     public GameObject game1;
     public GameObject game2;
@@ -30,7 +33,23 @@ public class Shop : MonoBehaviour, ISaveable
 
     void Update()
     {
-        GoldText.text = Gold.ToString("0");
+        bool showing = UnityEngine.Time.unscaledTime < messageUntil;
+        if (MessageText != null)
+        {
+            GoldText.text = Gold.ToString("0");
+            MessageText.text = showing ? message : "";
+        }
+        else
+        {
+            GoldText.text = showing ? message : Gold.ToString("0");
+        }
+    }
+
+    public void ShowMessage(string text, float duration = 2f)
+    {
+        message = text;
+        messageUntil = UnityEngine.Time.unscaledTime + duration;
+        Debug.Log($"[SHOP] {text}");
     }
     public void AddGold()
     {
@@ -48,6 +67,7 @@ public class Shop : MonoBehaviour, ISaveable
             entry.Key.transform.position = entry.Value;
         }
         originalPositions.Clear();
+        messageUntil = 0;
         DoubleClick.Countdown = false;
     }
     public void StartShop()
@@ -113,11 +133,18 @@ public class Shop : MonoBehaviour, ISaveable
         {
             MoveToShop(availableCards[1], ShopPos4);
         }
+        if(availableCards.Count == 0)
+        {
+            ShowMessage("Nincs több megvehető kártya", 8f);
+        }
 
 
         {
             foreach (GameObject card in Cards)
             {
+                ShopCard shopType = card.GetComponent<ShopCard>();
+                if (shopType != null) shopType.cardType = ShopCard.CardType.none;
+
                 Image[] images = card.GetComponentsInChildren<Image>(true);
                 foreach (Image img in images)
                 {

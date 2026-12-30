@@ -22,15 +22,14 @@ public class Animations : MonoBehaviour
                 NonAttacks.Watered = false;
                 NonAttacks.Oiled = false;
                 NonAttacks.DamageBoosted = false;
-                NonAttacks.LessDamaged = false;
             }
         }
 
-        if (!DoubleClick.Countdown)
+        if (DoubleClick.CardPlays > 0)
         {
             enemyTurnStarted = false;
         }
-        else if (DoubleClick.CardPlays == 0 && !enemyTurnStarted)
+        else if (!enemyTurnStarted)
         {
             enemyTurnStarted = true;
             StartCoroutine(Wait());

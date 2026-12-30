@@ -11,7 +11,10 @@ public class Asked : MonoBehaviour, ISaveable
 
     private void OnApplicationQuit()
     {
-        SaveManager.SaveGame();
+        if (SaveManager.RunActive)
+        {
+            SaveManager.SaveGame();
+        }
     }
 
     public void Quit()
@@ -29,6 +32,7 @@ public class Asked : MonoBehaviour, ISaveable
     {
         GameUIStart.Set = 1;
         lives = 2;
+        SaveManager.RunActive = true;
     }
 
     void Update()
@@ -58,3 +62,4 @@ public class Asked : MonoBehaviour, ISaveable
         lives = data.Lives;
     }
 }
+    
